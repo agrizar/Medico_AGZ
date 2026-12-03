@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\DB;
 use App\Models\HistoricoClinicoModel;
 use App\Models\HistoricoClinicoCalificacionMovimientoModel;
+use App\Models\CatalogoRanchosAgrizarModel;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Auth;
 
@@ -18,7 +19,11 @@ class HistoricoClinicoSeguimientoController extends Controller
   {
     if (Auth::user()->usuario_perfil_id == 1 || Auth::user()->usuario_perfil_id == 2 || Auth::user()->usuario_perfil_id == 3 || Auth::user()->usuario_perfil_id == 4 || Auth::user()->usuario_perfil_id == 5 || Auth::user()->usuario_perfil_id == 6) {
 
-      return view('content.pages.historicoClinico.listado-historico');
+      $ranchos = CatalogoRanchosAgrizarModel::where('borrado', 0)
+        ->orderBy('nombre')
+        ->get(['id', 'nombre']);
+
+      return view('content.pages.historicoClinico.listado-historico', compact('ranchos'));
     } else {
       return view('content.pages.pages-misc-error');
     }
@@ -47,6 +52,30 @@ class HistoricoClinicoSeguimientoController extends Controller
         $join->on('u.id', '=', 'hc.elaborado_por_usuario_id');
       })
       ->where('hc.borrado', 0)->orderBy('hcd.calificacion', 'asc')->orderBy('hc.created_at', 'desc');
+
+    if ($request->filled('rancho_id')) {
+      $historicoClinico->where('u.catalogo_ranchos_agrizar_id', $request->input('rancho_id'));
+    }
+
+    if ($request->filled('fecha_inicio')) {
+      $historicoClinico->whereDate('hc.created_at', '>=', $request->input('fecha_inicio'));
+    }
+
+    if ($request->filled('fecha_fin')) {
+      $historicoClinico->whereDate('hc.created_at', '<=', $request->input('fecha_fin'));
+    }
+
+    if ($request->filled('nombre')) {
+      $nombre = trim($request->input('nombre'));
+      $historicoClinico->whereRaw(
+        "CONCAT_WS(' ', hc.nombre, hc.apellido_paterno, hc.apellido_materno) ILIKE ?",
+        ["%{$nombre}%"]
+      );
+    }
+
+    if ($request->filled('curp')) {
+      $historicoClinico->where('hc.curp', 'ILIKE', '%' . trim($request->input('curp')) . '%');
+    }
 
     return DataTables::eloquent($historicoClinico)
       # filtrar por nombre sin importar mayusculas y minusculas

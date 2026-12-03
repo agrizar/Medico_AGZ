@@ -16,7 +16,28 @@ $('#boton-recargar-tabla-historicos').on('click', function () {
   generarTabla();
 });
 
+$('#boton-aplicar-filtros-historicos').on('click', function () {
+  generarTabla();
+});
+
+$('#boton-borrar-filtros-historicos').on('click', function () {
+  $('#filtro-historico-rancho').val('');
+  $('#filtro-historico-fecha_inicio').val('');
+  $('#filtro-historico-fecha_fin').val('');
+  $('#filtro-historico-nombre').val('');
+  $('#filtro-historico-curp').val('');
+  generarTabla();
+});
+
 function generarTabla() {
+  const filtros = {
+    rancho_id: $('#filtro-historico-rancho').val(),
+    fecha_inicio: $('#filtro-historico-fecha_inicio').val(),
+    fecha_fin: $('#filtro-historico-fecha_fin').val(),
+    nombre: $('#filtro-historico-nombre').val(),
+    curp: $('#filtro-historico-curp').val()
+  };
+
   // Verificar si la tabla ya existe y destruirla para evitar el error de reinitialise
   if ($.fn.DataTable.isDataTable('.datatables-basic-filas')) {
     $('.datatables-basic-filas').DataTable().clear().destroy();
@@ -29,6 +50,9 @@ function generarTabla() {
     ajax: {
       url: '/historia_clinica/api/obtener-lista-historicos-clinicos',
       type: 'POST',
+      data: function (d) {
+        return $.extend({}, d, filtros);
+      },
       headers: {
         'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
       },

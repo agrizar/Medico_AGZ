@@ -46,6 +46,56 @@
     <div class="divider">
       <div class="divider-text texto-titulo">Listado de históricos clínicos</div>
     </div>
+    <div class="divider text-start">
+      <div class="divider-text"><span class="mdi mdi-filter-multiple me-2"></span>Filtros para buscar históricos clínicos</div>
+    </div>
+    <div class="row mt-2 mb-4">
+      <div class="col-md-2 mb-3">
+        <div class="form-floating form-floating-outline">
+          <select class="form-select" id="filtro-historico-rancho">
+            <option value="">Todas las empresas</option>
+            @foreach ($ranchos as $rancho)
+              <option value="{{ $rancho->id }}">
+                {{ $rancho->id == 1 ? 'AGZ' : ($rancho->id == 2 ? 'AGN' : $rancho->nombre) }}
+              </option>
+            @endforeach
+          </select>
+          <label for="filtro-historico-rancho">Empresa</label>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="form-floating form-floating-outline">
+          <input type="date" class="form-control" id="filtro-historico-fecha_inicio" />
+          <label for="filtro-historico-fecha_inicio">Fecha inicio</label>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="form-floating form-floating-outline">
+          <input type="date" class="form-control" id="filtro-historico-fecha_fin" />
+          <label for="filtro-historico-fecha_fin">Fecha fin</label>
+        </div>
+      </div>
+      <div class="col-md-3 mb-3">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="filtro-historico-nombre" placeholder="Nombre del paciente" />
+          <label for="filtro-historico-nombre">Nombre</label>
+        </div>
+      </div>
+      <div class="col-md-2 mb-3">
+        <div class="form-floating form-floating-outline">
+          <input type="text" class="form-control" id="filtro-historico-curp" placeholder="CURP" />
+          <label for="filtro-historico-curp">CURP</label>
+        </div>
+      </div>
+      <div class="col-md-1 mb-3 d-flex gap-2">
+        <button type="button" title="Buscar" id="boton-aplicar-filtros-historicos" class="btn btn-primary">
+          <span class="mdi mdi-magnify"></span>
+        </button>
+        <button type="button" title="Quitar filtros" id="boton-borrar-filtros-historicos" class="btn btn-label-secondary">
+          <span class="mdi mdi-filter-remove"></span>
+        </button>
+      </div>
+    </div>
     <div class="card-datatable table-responsive pt-0">
       <div id="DataTables_Table_0_wrapper" class="dataTables_wrapper dt-bootstrap5 no-footer">
         <div class="row">
