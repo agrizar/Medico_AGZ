@@ -64,6 +64,7 @@
                   <th class="text-center">Nombre</th>
                   <th class="text-center">Genero</th>
                   <th class="text-center">Edad</th>
+                  <th class="text-center">Empresa</th>
                   <th class="text-center">Antidoping</th>
                   <th class="text-center">Calificación</th>
                   <th class="text-center">IDX</th>

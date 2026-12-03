@@ -54,6 +54,7 @@ function generarTabla() {
       { data: 'nombre_completo' },
       { data: 'genero' },
       { data: 'edad' },
+      { data: 'empresa' },
       { data: 'antidoping' },
       { data: 'calificacion' },
       { data: 'idx' },
@@ -154,6 +155,22 @@ function generarTabla() {
       {
         targets: 6,
         className: 'text-center',
+        title: 'Empresa',
+        orderable: false,
+        render: function (data, type, full, meta) {
+          return `
+                  <div class="row">
+                      <div class="d-flex gap-2 align-items-center col-12 justify-content-center">
+                          <div class="card-info ">
+                            <h6 class="mb-0">${full.empresa != null ? full.empresa : ''}</h6>
+                          </div>
+                      </div>
+                  </div>`;
+        }
+      },
+      {
+        targets: 7,
+        className: 'text-center',
         title: 'Antidoping',
         orderable: false,
         render: function (data, type, full, meta) {
@@ -170,7 +187,7 @@ function generarTabla() {
         }
       },
       {
-        targets: 7,
+        targets: 8,
         className: 'text-center',
         title: 'Calificación',
         orderable: false,
@@ -216,7 +233,7 @@ function generarTabla() {
         }
       },
       {
-        targets: 8,
+        targets: 9,
         className: 'text-center',
         title: 'IDX',
         orderable: false,
@@ -232,7 +249,7 @@ function generarTabla() {
         }
       },
       {
-        targets: 9,
+        targets: 10,
         className: 'text-center',
         title: 'Fecha creación',
         orderable: false,

@@ -32,6 +32,7 @@ class HistoricoClinicoSeguimientoController extends Controller
       'hc.curp',
       DB::raw("CONCAT(hc.nombre, ' ', hc.apellido_paterno, ' ', hc.apellido_materno) AS nombre_completo"),
       'hc.genero',
+      DB::raw("CASE WHEN u.catalogo_ranchos_agrizar_id = 1 THEN 'AGZ' WHEN u.catalogo_ranchos_agrizar_id = 2 THEN 'AGN' ELSE 'Sin empresa' END AS empresa"),
       'hc.edad',
       'hcd.antidoping',
       'hcd.calificacion',
@@ -42,7 +43,10 @@ class HistoricoClinicoSeguimientoController extends Controller
       ->join('historico_clinico_drogas as hcd', function ($join) {
         $join->on('hcd.historico_clinico_id', '=', 'hc.id')->where('hcd.borrado', 0);
       })
-      ->where('hc.borrado', 0)->orderBy('hc.created_at', 'desc');
+      ->join('usuario as u', function ($join) {
+        $join->on('u.id', '=', 'hc.elaborado_por_usuario_id');
+      })
+      ->where('hc.borrado', 0)->orderBy('hcd.calificacion', 'asc')->orderBy('hc.created_at', 'desc');
 
     return DataTables::eloquent($historicoClinico)
       # filtrar por nombre sin importar mayusculas y minusculas
