@@ -51,16 +51,22 @@ class HistoricoClinicoSeguimientoController extends Controller
     return DataTables::eloquent($historicoClinico)
       # filtrar por nombre sin importar mayusculas y minusculas
       ->filter(function ($query) use ($request) {
-        if ($request->has('search') && $request->input('search.value')) {
-          $search = strtolower($request->input('search.value'));
-          $query->where(function ($q) use ($search) {
-            $q->whereRaw('LOWER(hc.nombre) LIKE ?', ["%{$search}%"])
-              ->orWhere('hc.curp', 'LIKE', "%{$search}%")
-              ->orWhereRaw('LOWER(hc.apellido_paterno) LIKE ?', ["%{$search}%"])
-              ->orWhereRaw('LOWER(hc.apellido_materno) LIKE ?', ["%{$search}%"]);
-          });
-        }
-      })
+            if ($request->filled('search.value')) {
+                $search = mb_strtolower(trim($request->input('search.value')), 'UTF-8');
+                $query->where(function ($q) use ($search) {
+                    // Buscar por nombre completo
+                    $q->whereRaw("
+                        LOWER(CONCAT_WS(' ',
+                            hc.nombre,
+                            hc.apellido_paterno,
+                            hc.apellido_materno
+                        )) LIKE ?
+                    ", ["%{$search}%"])
+                    // Buscar por CURP
+                    ->orWhere('hc.curp', 'LIKE', "%{$search}%");
+                });
+            }
+        })
       ->addColumn('acciones', function ($historicoClinico) {
         $historico_id_encriptado = Crypt::encryptString($historicoClinico->id);
 
